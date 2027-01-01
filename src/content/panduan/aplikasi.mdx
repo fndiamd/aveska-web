@@ -1,0 +1,141 @@
+---
+title: Memakai aplikasi Aveska
+description: Tambahkan VPS dan web, baca kondisinya, atur alert, dan buka terminal dari HP. Panduan memakai aplikasi Aveska di Android.
+---
+import Shot from '../../components/Shot.astro';
+import monitorL from '../../assets/shots/monitor_light.png';
+import monitorD from '../../assets/shots/monitor_dark.png';
+import chartL from '../../assets/shots/chart_light.png';
+import chartD from '../../assets/shots/chart_dark.png';
+import alertsL from '../../assets/shots/alerts_light.png';
+import alertsD from '../../assets/shots/alerts_dark.png';
+
+Panduan ini mengikuti urutan pemakaian pertama: dari memasang aplikasi sampai alert masuk ke HP. Nama tombol ditulis tebal, sama seperti di Aveska 0.5.0.
+
+Aplikasi punya tiga tab di bawah layar: **Pantau** untuk kondisi VPS dan app, **Alert** untuk riwayat masalah, dan **Setelan**.
+
+## 1. Pasang aplikasi
+
+1. Buka [halaman unduh](../../unduh/) dari HP, lalu unduh file APK.
+2. Buka file itu. Kalau Android bertanya, izinkan browser memasang aplikasi.
+3. Untuk memperbarui, pasang APK baru di atas yang lama. Jangan hapus aplikasinya dulu, karena SSH key di HP ikut terhapus.
+
+## 2. Buat workspace dan SSH key
+
+Workspace mengelompokkan VPS dan app, misalnya kerjaan utama, client, dan server pribadi. Ketuk nama workspace di atas layar **Pantau** untuk berpindah, menambah, atau mengubahnya.
+
+SSH key dipakai HP untuk membaca VPS. Saat diminta, ketuk **Buat key**, lalu pilih **Buat di HP ini**. Private key tetap di HP dan tidak ikut backup. Yang didaftarkan di server hanya public key. Kamu bisa melihatnya lagi di **Setelan → SSH key HP ini**.
+
+## 3. Tambah VPS
+
+Ketuk tombol **+**, pilih **VPS**, lalu ikuti langkahnya:
+
+1. **Pilih cara terhubung.** **SSH key** langsung ke IP publik. **Tailscale** cocok kalau port SSH publik ditutup, dan Tailscale harus aktif di HP.
+2. **Isi data server.** Nama, workspace, IP atau domain, port, dan user SSH. Biarkan user `aveska`, karena user itu dibuat khusus untuk monitoring.
+3. **Pilih status collector.** **Belum ada** menampilkan dua perintah pemasangan. **Sudah ada** menampilkan satu perintah untuk mendaftarkan key HP ini.
+4. **Jalankan perintahnya di server.** Pakai **Salin** atau **Bagikan** untuk mengirimnya ke PC. Untuk server ARM, ganti `amd64` dengan `arm64`.
+5. **Ketuk Tes koneksi.** Aplikasi menampilkan sidik jari server. Jalankan perintah `ssh-keygen` yang tampil di server, lalu ketuk **Cocok, simpan** hanya kalau hasilnya sama.
+
+Data pertama muncul sekitar 1 menit setelah collector terpasang. Penjelasan tiap perintah ada di [panduan collector](../collector/).
+
+## 4. Tambah app atau website
+
+Ketuk **+**, lalu pilih **App atau website**.
+
+- **URL:** alamat web, misalnya `https://example.com`.
+- **Endpoint kesehatan:** `/up` untuk Laravel 11 ke atas, `/` untuk web lain.
+- **Berjalan di VPS:** opsional. Pilih VPS-nya supaya masalah web dan server terlihat berhubungan.
+- **Nama app di collector:** pilih kalau kamu juga ingin melihat error Laravel atau WordPress. Daftarkan dulu app itu lewat [langkah opsional collector](../collector/#5-opsional).
+
+Uptime, waktu respons, dan sisa SSL dicek oleh watcher. Tanpa watcher, bagian itu belum terisi.
+
+## 5. Baca kondisi
+
+<Shot light={monitorL} dark={monitorD} sizes="300px" alt="Tab Pantau dengan 3 hal perlu dicek dan kartu VPS db-prod-1" class="shot" />
+
+Yang bermasalah selalu di atas. Tab **Dicek** hanya menampilkan yang perlu perhatian. Tarik layar ke bawah untuk memperbarui.
+
+| Tanda di kartu | Artinya |
+|---|---|
+| Dicek | Ada yang perlu dilihat, misalnya disk hampir penuh atau service berhenti |
+| Mati | Web tidak bisa diakses atau VPS tidak merespons |
+| Update keamanan | Ada paket yang menunggu update keamanan |
+| Perlu reboot | Update yang sudah terpasang baru berlaku setelah reboot |
+
+Ketuk kartu untuk membuka detailnya. Di detail VPS ada ringkasan masalah, grafik, service, pembaruan sistem, trafik, dan login SSH. Di detail app ada riwayat uptime, waktu respons, dan error.
+
+### Membaca grafik
+
+<Shot light={chartL} dark={chartD} sizes="300px" alt="Grafik CPU 24 jam dengan penanda pukul 07.20: CPU 55,5%, puncak 66,6%" class="shot" />
+
+- Geser jari di grafik untuk membaca nilai pada jam tertentu.
+- Cubit untuk memperbesar sampai 4 kali. Ketuk dua kali untuk kembali.
+- **Tampilkan puncak** menambah garis nilai tertinggi. **Skala otomatis** memperjelas perubahan kecil.
+
+## 6. Hubungkan watcher
+
+Alert datang dari watcher, program di VPS terpisah yang tetap berjaga saat servermu mati. Kalau timmu sudah punya watcher, minta alamat dan kodenya ke pengelolanya. Kalau belum, ikuti [panduan watcher](../watcher/).
+
+1. Pengelola menjalankan `sudo aveska-watcher pair` di VPS watcher. Kode 6 angka berlaku 10 menit untuk satu HP.
+2. Di HP, buka **Setelan → Pasang watcher**. Isi alamat, kode pairing, dan nama HP, lalu ketuk **Hubungkan**.
+3. Kalau aplikasi bertanya konfigurasi mana yang dipakai, pilih **Pakai konfigurasi watcher** untuk HP baru atau saat bergabung ke tim. **Kirim konfigurasi HP ini** menimpa daftar VPS dan pengaturan di watcher.
+
+Daftar VPS, batas, dan jam tenang dipakai bersama oleh semua HP di watcher yang sama. Kalau kamu mengubahnya, HP lain ikut berubah.
+
+Di HP yang baru bergabung, buka setiap VPS untuk mencocokkan identitas server dan mendaftarkan key HP itu. Ini hanya perlu untuk melihat data langsung. Alert tetap masuk tanpa langkah ini.
+
+Setiap VPS juga perlu mengirim kabar ke watcher. Buka detail VPS, ketuk **Hubungkan ke watcher**, lalu **Buat token**, dan jalankan perintahnya di VPS itu. Cukup sekali per VPS, dari satu HP.
+
+## 7. Atur alert
+
+Semuanya ada di **Setelan**.
+
+| Pengaturan | Gunanya |
+|---|---|
+| Notifikasi HP | Alert masuk sebagai notifikasi Android. Watcher harus [diizinkan mengirim](../watcher/#notifikasi-hp) |
+| Telegram | Nyala: setiap alert juga ke Telegram. Mati: Telegram hanya dipakai saat notifikasi HP tidak sampai |
+| Batas resource | Persentase disk dan RAM yang memicu alert |
+| Jam tenang | Hanya alert kritis yang dikirim pada jam itu, untuk workspace yang dipilih |
+| Pengingat harian | Warning yang belum pulih diingatkan sekali sehari, pada **Jam pengingat** |
+
+Setelah menyalakan notifikasi, buka kartu watcher di **Setelan**, lalu ketuk **Kirim notifikasi uji**. Kalau HP kamu Xiaomi, Oppo, atau Vivo, izinkan Aveska berjalan di latar belakang supaya notifikasi tidak tertahan.
+
+### Saat alert masuk
+
+<Shot light={alertsL} dark={alertsD} sizes="300px" alt="Tab Alert berisi masalah yang masih terjadi dan yang sudah selesai" class="shot" />
+
+Ketuk notifikasi untuk langsung membuka VPS atau app yang bermasalah. Di tab **Alert**, ketuk satu alert untuk melihat rinciannya. **Bisukan 30 menit** menghentikan pengingat sementara kamu memperbaiki masalahnya. Pesan pulih tetap dikirim.
+
+## 8. Buka terminal
+
+Terminal memakai user dan key sendiri, terpisah dari monitoring.
+
+1. Di detail VPS, ketuk **Atur akses terminal**.
+2. Isi username login biasa, bukan `aveska`. Hindari `root`; lebih aman memakai user dengan `sudo`.
+3. Pilih key, atau ketuk **Buat atau impor key**. Tambahkan public key-nya sebagai satu baris di `~/.ssh/authorized_keys` milik user itu.
+4. Ketuk **Tes koneksi**, cocokkan sidik jari server, lalu **Simpan**.
+
+Setelah itu, ketuk **Buka terminal**. HP meminta sidik jari atau kunci layar. Kamu bisa membuka sampai 3 tab, dan terminal terkunci setelah 60 detik ditinggalkan.
+
+### Perbarui collector
+
+Kalau ada versi baru, detail VPS menampilkan bagian **Collector**. Ketuk, lalu pilih **Buka di terminal**. Perintahnya sudah terisi tetapi belum dijalankan: periksa, tekan Enter, lalu isi password `sudo`.
+
+## 9. Amankan HP
+
+- Nyalakan **Setelan → Kunci biometrik** supaya aplikasi meminta sidik jari, wajah, atau kunci layar saat dibuka.
+- **Ganti HP:** pasang aplikasi, buat key baru, hubungkan ke watcher, lalu pilih **Pakai konfigurasi watcher**. Daftarkan key baru di setiap VPS.
+- **HP hilang:** cabut HP dengan `sudo aveska-watcher revoke <id>` di watcher dan `sudo aveska key remove SHA256:...` di setiap VPS. Kalau memakai terminal, hapus juga public key-nya dari `~/.ssh/authorized_keys`.
+
+## Masalah umum
+
+| Yang tampil | Yang dicek |
+|---|---|
+| Server tidak menjawab | Alamat, port SSH, dan firewall. Kalau memakai Tailscale, pastikan aktif di HP |
+| Key belum terdaftar | Buka detail VPS dan jalankan perintah `aveska key add` yang tampil |
+| Collector belum terpasang | SSH sudah terhubung, tetapi collector belum ada. Ikuti [panduan collector](../collector/) |
+| Identitas server berubah | Jangan langsung setujui. Kalau server tidak dipasang ulang, cari tahu dulu penyebabnya. Cocokkan lewat konsol provider VPS |
+| Alert tidak masuk | Cek **Setelan**: watcher terpasang, **Notifikasi HP** menyala. Lalu **Kirim notifikasi uji** |
+| Notifikasi HP tidak bisa dinyalakan | Pasang watcher dulu, lalu coba lagi |
+
+Masih ada kendala? [Laporkan di GitHub](https://github.com/fndiamd/aveska/issues).

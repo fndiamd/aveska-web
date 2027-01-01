@@ -7,11 +7,15 @@ import { APP_REPO, SERVER_REPO, url } from '../lib/site';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
+// Di HP ketiga panduan diringkas menjadi satu tautan "Panduan".
+const guide = Astro.url.pathname.startsWith(url('panduan/'));
 const nav = [
-  ['Collector', url('panduan/collector/')],
-  ['Watcher', url('panduan/watcher/')],
-  ['Unduh', url('unduh/')],
-];
+  ['Panduan', url('panduan/'), 'flex md:hidden', guide],
+  ['Aplikasi', url('panduan/aplikasi/'), 'hidden md:flex', false],
+  ['Collector', url('panduan/collector/'), 'hidden md:flex', false],
+  ['Watcher', url('panduan/watcher/'), 'hidden md:flex', false],
+  ['Unduh', url('unduh/'), 'flex', false],
+] as const;
 ---
 <!doctype html>
 <html lang="id">
@@ -44,15 +48,15 @@ const nav = [
       <div class="mx-auto flex h-16 max-w-page items-center justify-between gap-2 px-6">
         <a href={url()} class="flex min-h-11 items-center gap-2.5 font-semibold">
           <Image src={icon} alt="" width={32} height={32} loading="eager" class="rounded-sm" />
-          <span class="max-[419px]:sr-only">Aveska</span>
+          <span>Aveska</span>
         </a>
         <div class="-mr-2.5 flex items-center sm:gap-4">
         <nav aria-label="Utama" class="flex sm:gap-4">
-          {nav.map(([label, href]) => (
+          {nav.map(([label, href, show, inside]) => (
             <a
               href={href}
-              aria-current={Astro.url.pathname === href ? 'page' : undefined}
-              class="flex h-16 items-center border-b-2 border-transparent px-2 text-caption font-medium text-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink sm:text-body"
+              aria-current={Astro.url.pathname === href ? 'page' : inside ? 'true' : undefined}
+              class:list={[show, 'h-16 items-center border-b-2 border-transparent px-2 text-caption font-medium text-muted hover:text-ink aria-[current]:border-ink aria-[current]:font-semibold aria-[current]:text-ink sm:text-body']}
             >{label}</a>
           ))}
         </nav>

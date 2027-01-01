@@ -26,6 +26,7 @@ const fingerprint = '54:83:AD:69:2D:1B:5B:67:12:9E:E0:31:D6:16:1C:2A:B1:AC:42:83
       <div>
         <a class="btn btn-action" href={apk.href}>Unduh APK ({megabytes(apk.size)})</a>
         <p class="mt-4 max-w-[65ch] text-muted">Buka file ini di HP dengan {MIN_ANDROID} ke atas. Android akan meminta izin memasang dari browser atau pengelola file, cukup sekali. Versi berikutnya bisa dipasang langsung di atas versi ini tanpa kehilangan data.</p>
+        <a class="link mt-2 inline-flex min-h-11 items-center" href={url('panduan/aplikasi/')}>Panduan memakai aplikasi</a>
         <details class="mt-4">
           <summary class="min-h-11 w-fit content-center font-semibold">Periksa keaslian APK</summary>
           {apk.sha256 && (<><p class="mt-2 text-muted">SHA-256 file:</p><p class="code mt-2 rounded-md bg-surface p-4 break-all">{apk.sha256}</p></>)}

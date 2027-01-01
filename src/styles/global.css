@@ -80,7 +80,11 @@
   .prose code, .code { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 14px; }
   .prose :not(pre) > code { @apply rounded-sm bg-surface px-1.5 py-0.5; overflow-wrap: anywhere; }
   .prose pre { @apply overflow-x-auto rounded-md bg-surface p-4; line-height: 1.6; }
+  .prose h3 { margin-top: 32px; font-size: 18px; }
+  .prose picture { display: block; }
+  .prose .shot { @apply block h-auto w-[300px] max-w-full rounded-lg border border-line; }
   .prose table { @apply w-full min-w-[560px] text-left; border-collapse: collapse; }
+  .prose table:not(:has(th:nth-child(3))) { min-width: 0; }
   .prose th { @apply text-caption text-muted font-medium; }
   .prose th, .prose td { @apply border-b border-line py-3 pr-5 align-top; }
 }
