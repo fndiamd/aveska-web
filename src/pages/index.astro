@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
+import AccessArt from '../components/AccessArt.astro';
+import Icon from '../components/Icon.astro';
+import DownloadApk from '../components/DownloadApk.astro';
+import { MIN_ANDROID } from '../lib/releases';
+import { url } from '../lib/site';
+import monitorL from '../assets/shots/monitor_light.png';
+import monitorD from '../assets/shots/monitor_dark.png';
+import detailL from '../assets/shots/server_detail_light.png';
+import detailD from '../assets/shots/server_detail_dark.png';
+import appL from '../assets/shots/app_down_light.png';
+import appD from '../assets/shots/app_down_dark.png';
+import alertsL from '../assets/shots/alerts_light.png';
+import alertsD from '../assets/shots/alerts_dark.png';
+import chartL from '../assets/shots/chart_light.png';
+import chartD from '../assets/shots/chart_dark.png';
+import termL from '../assets/shots/terminal_light.png';
+import termD from '../assets/shots/terminal_dark.png';
+
+const rack = [
+  { name: 'CPU', value: 48, fill: 'bg-ok-fill' },
+  { name: 'RAM', value: 71, fill: 'bg-ok-fill' },
+  { name: 'Disk', value: 91, fill: 'bg-warn-fill' },
+];
+const shots = [
+  { l: detailL, d: detailD, alt: 'Detail VPS db-prod-1 dengan disk 91% dan service laravel-worker berhenti', title: 'Kondisi tiap VPS', text: 'Lihat disk yang hampir penuh, service yang berhenti, dan login SSH yang gagal.' },
+  { l: appL, d: appD, alt: 'Detail app Toko online yang timeout karena VPS-nya mati', title: 'Uptime web', text: 'Pantau waktu respons dan sisa SSL, lalu cek apakah VPS-nya ikut mati.' },
+  { l: alertsL, d: alertsD, alt: 'Daftar alert VPS mati, disk penuh, dan SSL hampir habis', title: 'Riwayat alert', text: 'Bedakan masalah yang masih terjadi dari yang sudah selesai.' },
+  { l: termL, d: termD, alt: 'Terminal SSH dengan dua tab server terhubung', title: 'Terminal SSH', text: 'Buka sampai 3 sesi dengan user dan key terpisah.' },
+];
+const news = [
+  ['package', 'Update keamanan terpantau', 'Lihat paket yang menunggu update keamanan dan VPS yang perlu reboot, di Ubuntu dan Debian.'],
+  ['daily', 'Pengingat harian', 'Watcher merangkum warning yang belum beres sekali sehari, pada jam yang kamu pilih.'],
+  ['terminal', 'Perbarui collector dari HP', 'Saat versi baru tersedia, Aveska mengetikkan perintahnya di terminal. Kamu yang memeriksa dan menekan Enter.'],
+];
+const limits = [
+  ['read-only', 'Hanya membaca', 'Collector tidak menjalankan perintah dari HP dan tidak me-restart service.'],
+  ['key-command', 'Satu key, satu perintah', 'Key pemantauan hanya bisa menjalankan aveska query. VPS menolak shell, SFTP, PTY, dan port forwarding dari key itu.'],
+  ['firewall', 'SSH dan firewall utuh', 'Installer tidak mengubah sshd_config atau aturan firewall.'],
+  ['key-on-phone', 'Private key tetap di HP', 'Aveska membuat key di HP dan menyimpannya di penyimpanan aman Android.'],
+];
+const needs = [
+  [`HP dengan ${MIN_ANDROID} ke atas`, 'Aplikasi', 'Ya'],
+  ['VPS Linux dengan systemd dan akses sudo, diuji di Ubuntu 22.04 dan 24.04', 'Collector', 'Ya'],
+  ['VPS kedua, idealnya beda provider atau lokasi', 'Watcher', 'Untuk alert'],
+  ['Subdomain yang mengarah ke VPS kedua', 'HTTPS watcher', 'Untuk alert'],
+  ['Bot Telegram dan chat ID', 'Alert di Telegram', 'Opsional'],
+];
+---
+<Base title="Aveska: pantau VPS dan web dari HP" description="Lihat kondisi setiap VPS dan web di satu layar HP, dan terima alert lewat notifikasi HP atau Telegram saat ada yang mati. Unduh Aveska untuk Android.">
+  <section class="mx-auto grid max-w-page items-center gap-12 px-6 pt-12 md:grid-cols-[1.15fr_1fr] md:pt-16 lg:gap-20">
+    <div>
+      <h1 class="text-hero">Tahu lebih dulu saat server bermasalah</h1>
+      <p class="mt-5 mb-8 max-w-[46ch] text-[18px] text-muted">
+        Aveska menampilkan kondisi setiap VPS dan web kamu di satu layar HP. Saat ada yang mati, kabarnya masuk dalam hitungan menit lewat notifikasi HP, Telegram, atau keduanya, sesuai yang kamu atur.
+      </p>
+      <DownloadApk />
+    </div>
+    <div class="h-[460px] overflow-hidden md:h-[560px]">
+      <div class="mx-auto w-[300px] overflow-hidden rounded-[44px] border-[10px] border-[#222] md:w-[340px]">
+        <Shot light={monitorL} dark={monitorD} eager sizes="320px" alt="Layar utama Aveska: tiga hal perlu dicek, termasuk disk db-prod-1 yang terpakai 91%" class="block h-auto w-full" />
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line">
+    <div class="mx-auto max-w-page px-6 pt-16">
+      <h2 class="max-w-[26ch] text-display">Tetap berjaga, juga saat servermu tumbang</h2>
+      <p class="mt-3 max-w-[62ch] text-muted">Collector mencatat kondisi dari dalam VPS, dan itu sudah cukup untuk memantau dari HP. Tambahkan watcher di VPS terpisah supaya kabar tetap sampai ketika server yang dipantau mati.</p>
+      <div class="mt-8 grid gap-6 md:grid-cols-[1.35fr_1fr]">
+        <article class="flex flex-col overflow-hidden rounded-lg border border-line bg-sheet">
+          <div class="grid h-[256px] place-items-center bg-warn-art px-6">
+            <div role="img" aria-label="Contoh data: CPU 48%, RAM 71%, disk 91%" class="w-full max-w-[340px] rounded-[14px] bg-sheet p-2 shadow-lift">
+              {rack.map((r) => (
+                <div class="relative mt-1.5 flex h-11 items-center justify-between overflow-hidden rounded-sm bg-surface px-3.5 font-medium first:mt-0">
+                  <span class:list={['absolute inset-y-0 left-0', r.fill]} style={`width:${r.value}%`}></span>
+                  <span class="relative">{r.name}</span><b class="relative font-semibold">{r.value}%</b>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="p-6">
+            <h3 class="text-title">Collector</h3>
+            <p class="mt-2 text-muted">Mencatat CPU, RAM, disk, dan service setiap 60 detik, lengkap dengan log SSH serta error Laravel dan WordPress. Pasang di setiap VPS.</p>
+            <a class="link mt-3 inline-flex min-h-11 items-center" href={url('panduan/collector/')}>Panduan pasang collector</a>
+          </div>
+        </article>
+        <article class="flex flex-col overflow-hidden rounded-lg border border-line bg-sheet">
+          <div class="grid h-[256px] place-items-center bg-down-art px-6">
+            <div role="img" aria-label="Contoh alert: VPS db-prod-1 tidak mengirim kabar, lalu pulih" class="grid w-full max-w-[300px] gap-2 text-caption">
+              <p class="rounded-[14px] rounded-bl-[4px] bg-sheet px-4 py-3 shadow-lift"><b class="font-semibold text-down">[KRITIS]</b> VPS db-prod-1 tidak mengirim kabar</p>
+              <p class="rounded-[14px] rounded-bl-[4px] bg-sheet px-4 py-3 shadow-lift"><b class="font-semibold text-ok">[PULIH]</b> VPS db-prod-1 mengirim kabar lagi</p>
+            </div>
+          </div>
+          <div class="p-6">
+            <h3 class="text-title">Watcher</h3>
+            <p class="mt-2 text-muted">Mengecek web kamu dan menunggu kabar dari setiap collector. Kalau ada yang berhenti, alert masuk ke HP atau Telegram. Cukup pasang satu.</p>
+            <a class="link mt-3 inline-flex min-h-11 items-center" href={url('panduan/watcher/')}>Panduan pasang watcher</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-page pt-20" aria-labelledby="layar">
+    <div class="px-6">
+      <h2 id="layar" class="text-display">Masalah selalu di urutan teratas</h2>
+      <p class="mt-2 text-muted">Tangkapan layar aplikasi dengan data contoh.</p>
+    </div>
+    <ul tabindex="0" aria-labelledby="layar" class="mt-8 flex snap-x scroll-px-6 gap-5 overflow-x-auto px-6 pb-4 lg:grid lg:grid-cols-4">
+      {shots.map((s) => (
+        <li class="w-[250px] flex-none snap-start lg:w-auto">
+          <div class="aspect-[4/5] overflow-hidden rounded-lg border border-line">
+            <Shot light={s.l} dark={s.d} alt={s.alt} sizes="(min-width: 1024px) 265px, 250px" class="block h-auto w-full" />
+          </div>
+          <h3 class="mt-3 font-semibold">{s.title}</h3>
+          <p class="text-caption text-muted">{s.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mx-auto max-w-page px-6 pt-20">
+    <h2 class="text-display">Yang baru di Aveska 0.5</h2>
+    <div class="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="rounded-xl bg-surface px-6 pt-8 pb-8 sm:px-10">
+        <h3 class="text-title">Grafik yang bisa ditelusuri</h3>
+        <p class="mt-2 max-w-[48ch] text-muted">Geser jari untuk membaca nilai dan puncak pada jam tertentu. Cubit untuk memperbesar sampai 4 kali.</p>
+        <div class="mx-auto mt-6 max-w-[360px] overflow-hidden rounded-lg border border-line">
+          <Shot light={chartL} dark={chartD} sizes="360px" alt="Grafik CPU 24 jam dengan penanda pukul 07.20: CPU 55,5%, puncak 66,6%" class="block h-auto w-full" />
+        </div>
+      </div>
+      <div>
+        <ul class="grid gap-8">
+          {news.map(([icon, t, d]) => (
+            <li>
+              <h3 class="flex items-center gap-3 leading-snug font-semibold"><span class="grid size-12 flex-none place-items-center rounded-full bg-surface"><Icon name={icon} /></span>{t}</h3>
+              <p class="mt-3 max-w-[56ch] text-muted">{d}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-8 border-t border-line pt-5 text-caption text-muted">Sudah memakai Aveska? Perbarui juga <a class="link text-ink" href={url('panduan/collector/#perbarui')}>collector</a> dan <a class="link text-ink" href={url('panduan/watcher/#perbarui-cadangkan-dan-hapus')}>watcher</a> ke 0.4.0.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-20 bg-surface">
+    <div class="mx-auto grid max-w-page items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
+      <div class="min-w-0">
+        <h2 class="mb-6 text-display">Servermu tetap milikmu</h2>
+        <AccessArt />
+      </div>
+      <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        {limits.map(([icon, t, d]) => (<div><dt class="flex items-center gap-3 leading-snug font-semibold"><span class="grid size-12 flex-none place-items-center rounded-full bg-sheet"><Icon name={icon} /></span>{t}</dt><dd class="mt-3 text-muted">{d}</dd></div>))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-page px-6 pt-20">
+    <h2 class="text-display">Yang kamu perlukan</h2>
+    <table class="mt-6 w-full text-left">
+      <thead class="text-caption text-muted">
+        <tr><th class="border-b border-line py-3 pr-4 font-medium">Kebutuhan</th><th class="hidden border-b border-line py-3 pr-4 font-medium sm:table-cell">Dipakai untuk</th><th class="w-24 border-b border-line py-3 font-medium sm:w-40">Wajib</th></tr>
+      </thead>
+      <tbody>
+        {needs.map(([a, b, c]) => (
+          <tr class="align-top"><td class="border-b border-line py-4 pr-4">{a}</td><td class="hidden border-b border-line py-4 pr-4 text-muted sm:table-cell">{b}</td><td class="border-b border-line py-4 font-medium">{c}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="mt-5 max-w-[68ch] text-muted">Notifikasi HP perlu <a class="link text-ink" href={url('panduan/watcher/#notifikasi-hp')}>izin kirim di watcher</a>. Selama izin itu belum ada, pakai Telegram supaya alert tetap sampai.</p>
+  </section>
+
+  <section class="mx-auto max-w-page px-6 pt-20">
+    <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-8 rounded-xl bg-down-art px-6 py-10 sm:px-12 sm:py-14">
+      <div>
+        <h2 class="max-w-[20ch] text-display sm:text-[36px]">Mulai dari VPS pertamamu</h2>
+        <p class="mt-3 max-w-[46ch]">Pasang collector dalam sekitar 10 menit, lalu lihat kondisinya langsung di HP.</p>
+      </div>
+      <a class="btn btn-action min-h-14 w-full text-[18px] sm:w-auto sm:px-8" href={url('panduan/collector/')}>Pasang collector sekarang</a>
+    </div>
+  </section>
+</Base>

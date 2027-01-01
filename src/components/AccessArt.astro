@@ -1,0 +1,21 @@
+---
+// Ilustrasi sekaligus isi: key di HP hanya membuka satu perintah di VPS.
+import Icon from './Icon.astro';
+const commands = [['aveska query', true], ['shell', false], ['SFTP', false]] as const;
+---
+<div role="img" aria-label="Key di HP terhubung ke VPS. VPS menerima aveska query, lalu menolak shell dan SFTP." class="flex items-center justify-center rounded-lg bg-ok-fill px-5 py-10">
+  <div class="grid h-[176px] w-[88px] flex-none place-items-center rounded-[20px] border-[6px] border-[#222] bg-sheet">
+    <span class="grid size-12 place-items-center rounded-full bg-surface"><Icon name="key-on-phone" /></span>
+  </div>
+  <span class="h-0 min-w-5 max-w-16 flex-1 border-t-2 border-dashed border-ink"></span>
+  <div class="w-[168px] flex-none rounded-[14px] bg-sheet p-2 shadow-lift">
+    {commands.map(([name, allowed]) => (
+      <div class:list={['mt-1.5 flex h-11 items-center justify-between rounded-sm px-3 text-caption font-medium first:mt-0', allowed ? 'bg-ok-fill' : 'bg-surface text-muted']}>
+        {name}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class={allowed ? '' : 'text-down'}>
+          <path d={allowed ? 'M5 12l5 5 9-10' : 'M6 6l12 12M18 6L6 18'} />
+        </svg>
+      </div>
+    ))}
+  </div>
+</div>

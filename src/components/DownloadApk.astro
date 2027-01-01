@@ -1,0 +1,9 @@
+---
+import { apk, megabytes, MIN_ANDROID } from '../lib/releases';
+import { url } from '../lib/site';
+---
+<div class="flex flex-wrap gap-3">
+  <a class="btn btn-action" href={apk.href}>Unduh untuk Android</a>
+  <a class="btn btn-line" href={url('panduan/collector/')}>Pasang di VPS</a>
+</div>
+<p class="mt-4 text-caption text-muted">Versi {apk.version}, {megabytes(apk.size)}. Untuk {MIN_ANDROID} ke atas.</p>

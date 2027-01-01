@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree/wght.css';
+
+/* Nilai sama dengan design/tokens.json di repo aveska. Ubah di sana dulu, lalu salin. */
+@theme static {
+  --color-*: initial;
+  --color-action: #e31c5f;
+  --color-on-action: #ffffff;
+  --color-bg: light-dark(#ffffff, #161616);
+  --color-surface: light-dark(#f4f4f4, #262626);
+  --color-sheet: light-dark(#ffffff, #1f1f1f);
+  --color-ink: light-dark(#222222, #f5f5f5);
+  --color-muted: light-dark(#6a6a6a, #b3b3b3);
+  --color-line: light-dark(#dddddd, #3d3d3d);
+  --color-down: light-dark(#c13515, #ff9480);
+  --color-ok: light-dark(#0a7a3f, #62d394);
+  --color-warn-art: light-dark(#fff0d9, #35291a);
+  --color-down-art: light-dark(#ffe6e1, #3a2320);
+  --color-ok-fill: light-dark(#cfe8da, #2c5743);
+  --color-warn-fill: light-dark(#ffd08a, #7a5012);
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+
+  --text-*: initial;
+  --text-caption: 14px;
+  --text-caption--line-height: 1.45;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-title: 22px;
+  --text-title--line-height: 1.25;
+  --text-display: 28px;
+  --text-display--line-height: 1.2;
+  /* Khusus web: judul utama di layar lebar. */
+  --text-hero: clamp(36px, 5.2vw, 60px);
+  --text-hero--line-height: 1.06;
+
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --container-page: 1168px;
+  --shadow-lift: 0 1px 2px #00000014, 0 10px 20px -6px #0003;
+  --default-transition-duration: 220ms;
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+  :root[data-theme='light'] { color-scheme: light; }
+  :root[data-theme='dark'] { color-scheme: dark; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body { background: var(--color-bg); color: var(--color-ink); font-size: 16px; line-height: 1.6; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  a[href], button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[50px] items-center justify-center rounded-md px-6 text-center font-semibold transition-transform active:scale-[.97];
+  }
+  .btn-action { @apply bg-action text-on-action hover:underline underline-offset-4; }
+  .btn-line { @apply border border-ink hover:bg-surface; }
+  .link, .prose a { @apply font-semibold underline underline-offset-[3px] hover:decoration-2; }
+
+  /* Isi panduan dari Markdown. */
+  .prose { overflow-wrap: break-word; }
+  .prose > * + * { margin-top: 16px; }
+  .prose h2 { @apply text-title mt-12 border-t border-line pt-8; }
+  .prose strong { font-weight: 600; }
+  .prose ul, .prose ol { padding-left: 24px; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: 8px; }
+  .prose li::marker { color: var(--color-muted); }
+  .prose code, .code { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 14px; }
+  .prose :not(pre) > code { @apply rounded-sm bg-surface px-1.5 py-0.5; overflow-wrap: anywhere; }
+  .prose pre { @apply overflow-x-auto rounded-md bg-surface p-4; line-height: 1.6; }
+  .prose table { @apply w-full min-w-[560px] text-left; border-collapse: collapse; }
+  .prose th { @apply text-caption text-muted font-medium; }
+  .prose th, .prose td { @apply border-b border-line py-3 pr-5 align-top; }
+}

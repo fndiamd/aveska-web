@@ -1,0 +1,71 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('panduan')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${entry.data.title} | Aveska`} description={entry.data.description}>
+  <div class="mx-auto grid max-w-page gap-x-16 px-6 pt-12 lg:grid-cols-[240px_minmax(0,1fr)]">
+    <aside class="hidden lg:block">
+      <nav aria-label="Isi panduan" class="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto text-caption">
+        <ul>{toc.map((h) => <li><a class="block py-1.5 text-muted hover:text-ink hover:underline" href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+    </aside>
+    <article class="max-w-[720px] min-w-0">
+      <h1 class="text-[36px] leading-tight">{entry.data.title}</h1>
+      <details class="mt-6 rounded-md border border-line px-4 lg:hidden">
+        <summary class="min-h-12 content-center font-semibold">Isi panduan</summary>
+        <ul class="pb-3">{toc.map((h) => <li><a class="flex min-h-11 items-center text-muted hover:text-ink" href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </details>
+      <div class="prose mt-6"><Content /></div>
+    </article>
+  </div>
+  <div id="status" role="status" class="sr-only"></div>
+</Base>
+
+<script>
+  const status = document.getElementById('status')!;
+
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const box = document.createElement('div');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Salin';
+    button.setAttribute('aria-label', 'Salin perintah');
+    button.className = 'ml-auto flex min-h-11 items-center px-4 text-caption font-semibold underline-offset-4 hover:underline active:scale-[.97]';
+    box.className = 'overflow-hidden rounded-md bg-surface';
+    pre.before(box);
+    box.append(button, pre);
+    pre.style.paddingTop = '0';
+
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      let text = 'Tersalin';
+      try {
+        await navigator.clipboard.writeText(pre.innerText.trimEnd());
+      } catch {
+        // Clipboard ditolak (misalnya tanpa HTTPS): pilih teksnya supaya bisa disalin manual.
+        getSelection()?.selectAllChildren(pre);
+        text = 'Gagal, tekan Ctrl+C';
+      }
+      button.textContent = status.textContent = text;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { button.textContent = 'Salin'; status.textContent = ''; }, 2000);
+    });
+  }
+
+  for (const table of document.querySelectorAll<HTMLTableElement>('.prose table')) {
+    const box = document.createElement('div');
+    box.className = 'overflow-x-auto';
+    box.tabIndex = 0;
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Tabel');
+    table.before(box);
+    box.append(table);
+  }
+</script>

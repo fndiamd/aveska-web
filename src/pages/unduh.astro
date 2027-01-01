@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { apk, megabytes, MIN_ANDROID, releaseDate, serverRelease } from '../lib/releases';
+import { SERVER_REPO, url } from '../lib/site';
+
+const parts = [
+  { name: 'Collector', text: 'Mencatat kondisi VPS. Pasang di setiap VPS yang ingin dipantau.', prefix: 'aveska-linux-', guide: 'panduan/collector/' },
+  { name: 'Watcher', text: 'Mengirim alert ke HP atau Telegram. Pasang satu saja, di VPS terpisah.', prefix: 'aveska-watcher-linux-', guide: 'panduan/watcher/' },
+];
+const arches = [['amd64', 'Intel atau AMD (x86_64)'], ['arm64', 'ARM (aarch64)']];
+const assets = serverRelease?.assets ?? [];
+const sums = assets.find((a) => a.name === 'SHA256SUMS');
+const sha = (d?: string | null) => d?.replace('sha256:', '');
+const fingerprint = '54:83:AD:69:2D:1B:5B:67:12:9E:E0:31:D6:16:1C:2A:B1:AC:42:83:FE:D3:82:02:5F:A2:43:AE:F9:3A:AD:A3';
+---
+<Base title="Unduh Aveska" description="Unduh APK Aveska serta binary collector dan watcher untuk Linux amd64 dan arm64, lengkap dengan checksum SHA-256.">
+  <div class="mx-auto max-w-page px-6 pt-12">
+    <h1 class="text-[36px] leading-tight">Unduh Aveska</h1>
+    <p class="mt-3 max-w-[56ch] text-[18px] text-muted">Mulai dari aplikasinya, lalu pasang collector di VPS pertamamu.</p>
+
+    <section class="mt-10 grid gap-6 border-t border-line pt-8 md:grid-cols-[1fr_2fr]">
+      <div>
+        <h2 class="text-title">Aplikasi Android</h2>
+        <p class="mt-1 text-caption text-muted">Versi {apk.version}, {releaseDate(apk.date)}</p>
+      </div>
+      <div>
+        <a class="btn btn-action" href={apk.href}>Unduh APK ({megabytes(apk.size)})</a>
+        <p class="mt-4 max-w-[65ch] text-muted">Buka file ini di HP dengan {MIN_ANDROID} ke atas. Android akan meminta izin memasang dari browser atau pengelola file, cukup sekali. Versi berikutnya bisa dipasang langsung di atas versi ini tanpa kehilangan data.</p>
+        <details class="mt-4">
+          <summary class="min-h-11 w-fit content-center font-semibold">Periksa keaslian APK</summary>
+          {apk.sha256 && (<><p class="mt-2 text-muted">SHA-256 file:</p><p class="code mt-2 rounded-md bg-surface p-4 break-all">{apk.sha256}</p></>)}
+          <p class="mt-4 max-w-[65ch] text-muted">Sidik jari sertifikat. Cocokkan dengan hasil <code class="code">apksigner verify --print-certs</code>, yang menulisnya tanpa titik dua dan dengan huruf kecil:</p>
+          <p class="code mt-2 rounded-md bg-surface p-4 break-all">{fingerprint}</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="mt-12 grid gap-6 border-t border-line pt-8 md:grid-cols-[1fr_2fr]">
+      <div>
+        <h2 class="text-title">Server Linux</h2>
+        {serverRelease && <p class="mt-1 text-caption text-muted">Versi {serverRelease.tag_name.replace(/^v/, '')}, {releaseDate(serverRelease.published_at)}</p>}
+        <p class="mt-3 max-w-[40ch] text-muted">Cek arsitektur VPS dengan <code class="code">uname -m</code>. Perintah di panduan memilihnya otomatis.</p>
+      </div>
+      {serverRelease ? (
+        <div class="grid gap-6">
+          {parts.map((p) => (
+            <div class="rounded-lg border border-line bg-sheet p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-x-6">
+                <h3 class="text-title">{p.name}</h3>
+                <a class="link inline-flex min-h-11 items-center" href={url(p.guide)}>Panduan pasang</a>
+              </div>
+              <p class="text-muted">{p.text}</p>
+              <ul class="mt-4">
+                {arches.map(([arch, label]) => {
+                  const a = assets.find((x) => x.name === p.prefix + arch);
+                  return a && (
+                    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4 last:pb-0">
+                      <div class="min-w-0 flex-1 basis-60">
+                        <p class="font-semibold">{label}</p>
+                        <p class="text-caption text-muted">{a.name}, {megabytes(a.size)}</p>
+                        {sha(a.digest) && (
+                          <details class="text-caption text-muted">
+                            <summary class="min-h-11 w-fit content-center hover:text-ink">SHA-256</summary>
+                            <p class="code break-all">{sha(a.digest)}</p>
+                          </details>
+                        )}
+                      </div>
+                      <a class="btn btn-line" href={a.browser_download_url} aria-label={`Unduh ${a.name}`}>Unduh {arch}</a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+          <p class="text-muted">
+            {sums && <><a class="link text-ink" href={sums.browser_download_url}>SHA256SUMS</a> berisi checksum keempat file. </>}
+            Versi lama ada di <a class="link text-ink" href={`${SERVER_REPO}/releases`}>halaman rilis GitHub</a>.
+          </p>
+        </div>
+      ) : (<p class="text-muted">Belum ada rilis. Cek lagi di <a class="link text-ink" href={`${SERVER_REPO}/releases`}>halaman rilis GitHub</a>.</p>)}
+    </section>
+  </div>
+</Base>
